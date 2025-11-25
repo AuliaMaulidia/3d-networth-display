@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>3D Net Worth Display</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #232946;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    #container {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+    }
+
+    /* Menu Buttons */
+    #menu {
+      position: absolute;
+      bottom: 32px;
+      width: 100%;
+      text-align: center;
+      display: none;
+      z-index: 100;
+    }
+
+    #menu button {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      padding: 11px 24px;
+      margin: 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+
+    #menu button:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    #menu button.active {
+      background: rgba(255, 255, 255, 0.95);
+      color: #667eea;
+      border-color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Logout Button */
+    #logout-btn {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      z-index: 1100;
+      display: none;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(10px);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 10px 20px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    #logout-btn:hover {
+      background: rgba(255, 255, 255, 0.9);
+      color: #667eea;
+      transform: translateY(-1px);
+    }
+
+    /* Element Cards */
+    .element {
+      width: 120px;
+      height: 160px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      text-align: center;
+      position: relative;
+      transition: all 0.25s ease;
+      overflow: hidden;
+    }
+
+    .element:hover {
+      transform: scale(1.06);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .element .number {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(0, 0, 0, 0.4);
+    }
+
+    .element .photo {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      margin: 14px auto 8px;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      display: block;
+    }
+
+    .element .symbol {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1a202c;
+      margin: 4px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .element .details {
+      font-size: 11px;
+      color: #4a5568;
+      line-height: 1.4;
+      padding: 6px 8px;
+      font-weight: 500;
+    }
+
+    .element .details b {
+      color: #1a202c;
+      font-weight: 700;
+    }
+
+    /* Net Worth Color Classes */
+    .net-worth-low {
+      background: #fa5252 !important;
+      /* Merah solid, < $100K */
+      color: #fff !important;
+    }
+
+    .net-worth-low .symbol,
+    .net-worth-low .details,
+    .net-worth-low .details b,
+    .net-worth-low .number {
+      color: #fff !important;
+    }
+
+    .net-worth-medium {
+      background: #fd9644 !important;
+      /* Orange solid, $100K-$200K */
+      color: #fff !important;
+    }
+
+    .net-worth-medium .symbol,
+    .net-worth-medium .details,
+    .net-worth-medium .details b,
+    .net-worth-medium .number {
+      color: #fff !important;
+    }
+
+    .net-worth-high {
+      background: #43d19e !important;
+      /* Hijau solid, > $200K */
+      color: #fff !important;
+    }
+
+    .net-worth-high .symbol,
+    .net-worth-high .details,
+    .net-worth-high .details b,
+    .net-worth-high .number {
+      color: #fff !important;
+    }
+
+
+    /* Login Container */
+    #login-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 1000;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      padding: 48px 60px;
+      border-radius: 24px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    #login-container h1 {
+      color: #1a202c;
+      margin-bottom: 32px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    #loading {
+      color: #667eea;
+      font-size: 16px;
+      font-weight: 600;
+      display: none;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Login Container -->
+  <div id="login-container">
+    <h1>3D Net Worth Display</h1>
+    <div id="g_id_onload" data-client_id="92100756630-nplqsgd55f7hjinekdc6tnmotm6vckb2.apps.googleusercontent.com"
+      data-callback="handleCredentialResponse" data-auto_prompt="false">
+    </div>
+    <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline"></div>
+    <div id="loading">Loading data...</div>
+  </div>
+
+  <button id="logout-btn">Logout</button>
+  <div id="container"></div>
+
+  <div id="menu">
+    <button id="table" class="active">Table</button>
+    <button id="sphere">Sphere</button>
+    <button id="helix">Helix</button>
+    <button id="grid">Grid</button>
+  </div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.167.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.167.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { TrackballControls } from 'three/addons/controls/TrackballControls.js';
+    import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
+    import TWEEN from 'https://cdn.jsdelivr.net/npm/@tweenjs/tween.js@23/dist/tween.esm.js';
+
+    const SHEET_ID = '1Q06yI5qaNs06IREiyeGdIxdx7jgoEe8dSWksFhmrTqc';
+    const API_KEY = 'AIzaSyCZXbCg1NB2uKCUEdJ-DFot7-sIfCmFttA';
+
+    let camera, scene, renderer, controls;
+    let objects = [];
+    let targets = { table: [], sphere: [], helix: [], grid: [] };
+
+    function showLogin() {
+      document.getElementById('login-container').style.display = 'block';
+      document.getElementById('menu').style.display = 'none';
+      document.getElementById('logout-btn').style.display = 'none';
+      document.getElementById('container').innerHTML = '';
+      objects = [];
+      targets = { table: [], sphere: [], helix: [], grid: [] };
+
+      setTimeout(() => {
+        if (window.google?.accounts?.id) {
+          window.google.accounts.id.prompt();
+        }
+      }, 500);
+    }
+
+    function showApp() {
+      document.getElementById('login-container').style.display = 'none';
+      document.getElementById('menu').style.display = 'block';
+      document.getElementById('logout-btn').style.display = 'block';
+    }
+
+    window.handleCredentialResponse = function (response) {
+      document.getElementById('loading').style.display = 'block';
+      fetchSheetData();
+    };
+
+    async function fetchSheetData() {
+      const range = 'Data Template!A:F';
+      const url = `https://sheets.googleapis.com/v4/spreadsheets/1Q06yI5qaNs06IREiyeGdIxdx7jgoEe8dSWksFhmrTqc/values/Data Template!A:F?key=AIzaSyCZXbCg1NB2uKCUEdJ-DFot7-sIfCmFttA`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.values) {
+          showApp();
+          init(data.values);
+          animate();
+        } else {
+          alert('No data found in Google Sheet!');
+          showLogin();
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        alert('Failed to load data. Check API Key and Sheet ID.');
+        showLogin();
+      }
+
+      document.getElementById('loading').style.display = 'none';
+    }
+
+    function parseNetWorth(netWorth) {
+      let valueStr = String(netWorth).replace(/[^0-9.KMB]/gi, '');
+      let value = parseFloat(valueStr) || 0;
+      const upperNet = String(netWorth).toUpperCase();
+      if (upperNet.includes('K')) value *= 1000;
+      if (upperNet.includes('M')) value *= 1000000;
+      if (upperNet.includes('B')) value *= 1000000000;
+      return value;
+    }
+
+    function getColorClass(netWorth) {
+      const value = parseNetWorth(netWorth);
+      if (value < 100000) return 'net-worth-low';
+      if (value <= 200000) return 'net-worth-medium';
+      return 'net-worth-high';
+    }
+
+    function init(sheetData) {
+      const rows = sheetData.slice(1);
+
+      camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1, 10000);
+      camera.position.z = 3000;
+      scene = new THREE.Scene();
+
+      rows.forEach((row, index) => {
+        const element = document.createElement('div');
+        element.className = 'element ' + getColorClass(row[5] || '$0');
+
+        const number = document.createElement('div');
+        number.className = 'number';
+        number.textContent = index + 1;
+        element.appendChild(number);
+
+        const photoUrl = row[1] || '';
+        if (photoUrl) {
+          const img = document.createElement('img');
+          img.src = photoUrl;
+          img.className = 'photo';
+          element.appendChild(img);
+        }
+
+        const symbol = document.createElement('div');
+        symbol.className = 'symbol';
+        symbol.textContent = (row[0] || '').substring(0, 10);
+        element.appendChild(symbol);
+
+        const details = document.createElement('div');
+        details.className = 'details';
+        details.innerHTML = `<b>${row[3] || ""}</b><br>${row[4] || ""}<br><b>${row[5] || "$0"}</b>`;
+        element.appendChild(details);
+
+        const objectCSS = new CSS3DObject(element);
+        objectCSS.position.x = Math.random() * 4000 - 2000;
+        objectCSS.position.y = Math.random() * 4000 - 2000;
+        objectCSS.position.z = Math.random() * 4000 - 2000;
+        scene.add(objectCSS);
+        objects.push(objectCSS);
+      });
+
+      // TABLE Layout (20x10)
+      for (let i = 0; i < objects.length; i++) {
+        const objectTable = new THREE.Object3D();
+        objectTable.position.x = ((i % 20) * 140) - 1330;
+        objectTable.position.y = -(Math.floor(i / 20) * 180) + 900;
+        targets.table.push(objectTable);
+      }
+
+      // SPHERE Layout
+      for (let i = 0; i < objects.length; i++) {
+        const phi = Math.acos(-1 + (2 * i) / objects.length);
+        const theta = Math.sqrt(objects.length * Math.PI) * phi;
+        const objectSphere = new THREE.Object3D();
+        objectSphere.position.setFromSphericalCoords(800, phi, theta);
+        objectSphere.lookAt(objectSphere.position.clone().multiplyScalar(2));
+        targets.sphere.push(objectSphere);
+      }
+
+      // DOUBLE HELIX Layout
+      for (let i = 0; i < objects.length; i++) {
+        const objectHelix = new THREE.Object3D();
+        const helixOffset = (i % 2) * 500;
+        const helixTheta = i * 0.175 + Math.PI;
+        const helixY = -(i * 8) + 900;
+        objectHelix.position.x = Math.sin(helixTheta) * 900 + helixOffset - 250;
+        objectHelix.position.y = helixY;
+        objectHelix.position.z = Math.cos(helixTheta) * 900;
+        objectHelix.lookAt(new THREE.Vector3(objectHelix.position.x * 2, objectHelix.position.y, objectHelix.position.z * 2));
+        targets.helix.push(objectHelix);
+      }
+
+      // GRID Layout (5x4x10)
+      for (let i = 0; i < objects.length; i++) {
+        const objectGrid = new THREE.Object3D();
+        objectGrid.position.x = ((i % 5) * 400) - 800;
+        objectGrid.position.y = (-(Math.floor(i / 5) % 4) * 400) + 600;
+        objectGrid.position.z = (Math.floor(i / 20)) * 1000 - 2000;
+        targets.grid.push(objectGrid);
+      }
+
+      renderer = new CSS3DRenderer();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      document.getElementById('container').innerHTML = '';
+      document.getElementById('container').appendChild(renderer.domElement);
+
+      controls = new TrackballControls(camera, renderer.domElement);
+      controls.minDistance = 500;
+      controls.maxDistance = 6000;
+      controls.addEventListener('change', render);
+
+      document.getElementById('table').addEventListener('click', () => { transform(targets.table, 2000); setActive('table'); });
+      document.getElementById('sphere').addEventListener('click', () => { transform(targets.sphere, 2000); setActive('sphere'); });
+      document.getElementById('helix').addEventListener('click', () => { transform(targets.helix, 2000); setActive('helix'); });
+      document.getElementById('grid').addEventListener('click', () => { transform(targets.grid, 2000); setActive('grid'); });
+
+      function setActive(id) {
+        document.querySelectorAll('#menu button').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+      }
+
+      transform(targets.table, 2000);
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function transform(targets, duration) {
+      TWEEN.removeAll();
+      for (let i = 0; i < objects.length; i++) {
+        const object = objects[i];
+        const target = targets[i];
+        new TWEEN.Tween(object.position)
+          .to({ x: target.position.x, y: target.position.y, z: target.position.z }, Math.random() * duration + duration)
+          .easing(TWEEN.Easing.Exponential.InOut).start();
+        new TWEEN.Tween(object.rotation)
+          .to({ x: target.rotation.x, y: target.rotation.y, z: target.rotation.z }, Math.random() * duration + duration)
+          .easing(TWEEN.Easing.Exponential.InOut).start();
+      }
+      new TWEEN.Tween({}).to({}, duration * 2).onUpdate(render).start();
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      render();
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      TWEEN.update();
+      controls.update();
+    }
+
+    function render() {
+      renderer.render(scene, camera);
+    }
+
+    document.getElementById('logout-btn').onclick = () => {
+      showLogin();
+      if (window.google?.accounts?.id) {
+        window.google.accounts.id.disableAutoSelect();
+        setTimeout(() => window.google.accounts.id.prompt(), 400);
+      }
+    };
+
+    window.onpageshow = (event) => {
+      if (event.persisted) {
+        showLogin();
+        if (window.google?.accounts?.id) {
+          window.google.accounts.id.disableAutoSelect();
+          setTimeout(() => window.google.accounts.id.prompt(), 400);
+        }
+      }
+    };
+
+    showLogin();
+  </script>
+</body>
+
+</html>
